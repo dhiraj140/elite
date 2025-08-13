@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Column Size Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-section, .reference-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        h2 {
+            color: #3498db;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 500;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        input {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button.secondary {
+            background-color: #95a5a6;
+        }
+        button.secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .result-row {
+            background-color: #e8f8f5 !important;
+            font-weight: bold;
+        }
+        .highlight {
+            background-color: #fffde7;
+        }
+        .note {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            th, td {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Column Size Calculator</h1>
+        <p class="subtitle">Calculate appropriate column sizes and beam depths based on span length</p>
+        
+        <div class="calculator">
+            <div class="input-section">
+                <h2>Input Values</h2>
+                <table id="calculatorTable">
+                    <thead>
+                        <tr>
+                            <th>Column No</th>
+                            <th>Span (m) Input</th>
+                            <th>Span (ft)</th>
+                            <th>Column Size (ft)</th>
+                            <th>Beam Depth (ft)</th>
+                            <th>Column Size (mm)</th>
+                            <th>Beam Depth (mm)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be added dynamically -->
+                    </tbody>
+                </table>
+                
+                <div class="buttons">
+                    <button id="addRowBtn">+ Add Row</button>
+                    <button id="calculateBtn">Calculate All</button>
+                    <button id="clearBtn" class="secondary">Clear All</button>
+                </div>
+                <p class="note">Note: Enter span lengths in meters to calculate corresponding column sizes and beam depths.</p>
+            </div>
+            
+            <div class="reference-section">
+                <h2>Reference Table</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Min Span (ft)</th>
+                            <th>Max Span (ft)</th>
+                            <th>Column Size (ft)</th>
+                            <th>Beam Depth (ft)</th>
+                            <th>Column Size (mm)</th>
+                            <th>Beam Depth (mm)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>0.0</td>
+                            <td>5.0</td>
+                            <td>Cantilever</td>
+                            <td>-</td>
+                            <td>Cantilever</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>5.0</td>
+                            <td>10.0</td>
+                            <td>9"x9"</td>
+                            <td>9"x12"</td>
+                            <td>230×230</td>
+                            <td>230×300</td>
+                        </tr>
+                        <tr>
+                            <td>10.0</td>
+                            <td>12.0</td>
+                            <td>9"x12"</td>
+                            <td>9"x15"</td>
+                            <td>230×300</td>
+                            <td>230×380</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>12.0</td>
+                            <td>15.0</td>
+                            <td>9"x15"</td>
+                            <td>9"x18"</td>
+                            <td>230×380</td>
+                            <td>230×450</td>
+                        </tr>
+                        <tr>
+                            <td>15.0</td>
+                            <td>17.0</td>
+                            <td>9"x18"</td>
+                            <td>9"x21"/9"x24"</td>
+                            <td>230×450</td>
+                            <td>230×530/600</td>
+                        </tr>
+                        <tr>
+                            <td>17.0</td>
+                            <td>19.0</td>
+                            <td>9"x21"</td>
+                            <td>9"x>27"</td>
+                            <td>230×530</td>
+                            <td>230×685</td>
+                        </tr>
+                        <tr>
+                            <td>19.0</td>
+                            <td>21.0</td>
+                            <td>9"x24"</td>
+                            <td>9"x27"</td>
+                            <td>230×610</td>
+                            <td>230×685</td>
+                        </tr>
+                        <tr>
+                            <td>21.0</td>
+                            <td>100.0</td>
+                            <td>9"x27"</td>
+                            <td>9"x27"</td>
+                            <td>230×685</td>
+                            <td>230×685</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="note">Highlighted row shows common residential construction range (12-15 ft spans).</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data from reference table
+        const spanData = [
+            { min: 0, max: 5, colSizeFt: "Cantilever", beamDepthFt: "-", colSizeMm: "Cantilever", beamDepthMm: "-" },
+            { min: 5, max: 10, colSizeFt: '9"x9"', beamDepthFt: '9"x12"', colSizeMm: "230×230", beamDepthMm: "230×300" },
+            { min: 10, max: 12, colSizeFt: '9"x12"', beamDepthFt: '9"x15"', colSizeMm: "230×300", beamDepthMm: "230×380" },
+            { min: 12, max: 15, colSizeFt: '9"x15"', beamDepthFt: '9"x18"', colSizeMm: "230×380", beamDepthMm: "230×450" },
+            { min: 15, max: 17, colSizeFt: '9"x18"', beamDepthFt: '9"x21"/9"x24"', colSizeMm: "230×450", beamDepthMm: "230×530/600" },
+            { min: 17, max: 19, colSizeFt: '9"x21"', beamDepthFt: '9"x>27"', colSizeMm: "230×530", beamDepthMm: "230×685" },
+            { min: 19, max: 21, colSizeFt: '9"x24"', beamDepthFt: '9"x27"', colSizeMm: "230×610", beamDepthMm: "230×685" },
+            { min: 21, max: 100, colSizeFt: '9"x27"', beamDepthFt: '9"x27"', colSizeMm: "230×685", beamDepthMm: "230×685" }
+        ];
+
+        // Initialize the table when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTable();
+            
+            // Add event listeners to buttons
+            document.getElementById('addRowBtn').addEventListener('click', addRow);
+            document.getElementById('calculateBtn').addEventListener('click', calculateAll);
+            document.getElementById('clearBtn').addEventListener('click', clearAll);
+        });
+
+        function initializeTable() {
+            const tableBody = document.querySelector('#calculatorTable tbody');
+            
+            // Add initial 3 rows for better UX
+            for (let i = 1; i <= 3; i++) {
+                addRow();
+            }
+        }
+
+        function addRow() {
+            const tableBody = document.querySelector('#calculatorTable tbody');
+            const rowCount = tableBody.rows.length + 1;
+            
+            const newRow = document.createElement('tr');
+            
+            // Column No
+            const colNoCell = document.createElement('td');
+            colNoCell.textContent = 'C' + rowCount;
+            newRow.appendChild(colNoCell);
+            
+            // Span Input
+            const spanInputCell = document.createElement('td');
+            const spanInput = document.createElement('input');
+            spanInput.type = 'number';
+            spanInput.step = '0.1';
+            spanInput.min = '0';
+            spanInput.placeholder = 'Enter meters';
+            spanInput.className = 'span-input';
+            spanInputCell.appendChild(spanInput);
+            newRow.appendChild(spanInputCell);
+            
+            // Span (ft) - will be calculated
+            const spanFtCell = document.createElement('td');
+            spanFtCell.className = 'span-ft';
+            newRow.appendChild(spanFtCell);
+            
+            // Column Size (ft) - will be calculated
+            const colSizeFtCell = document.createElement('td');
+            colSizeFtCell.className = 'col-size-ft';
+            newRow.appendChild(colSizeFtCell);
+            
+            // Beam Depth (ft) - will be calculated
+            const beamDepthFtCell = document.createElement('td');
+            beamDepthFtCell.className = 'beam-depth-ft';
+            newRow.appendChild(beamDepthFtCell);
+            
+            // Column Size (mm) - will be calculated
+            const colSizeMmCell = document.createElement('td');
+            colSizeMmCell.className = 'col-size-mm';
+            newRow.appendChild(colSizeMmCell);
+            
+            // Beam Depth (mm) - will be calculated
+            const beamDepthMmCell = document.createElement('td');
+            beamDepthMmCell.className = 'beam-depth-mm';
+            newRow.appendChild(beamDepthMmCell);
+            
+            tableBody.appendChild(newRow);
+            
+            // Add event listener to the new input for real-time calculation
+            spanInput.addEventListener('input', function() {
+                calculateRow(newRow);
+            });
+            
+            // Focus the new input field for better UX
+            spanInput.focus();
+        }
+
+        function calculateRow(row) {
+            const spanInput = row.querySelector('.span-input');
+            const spanFtCell = row.querySelector('.span-ft');
+            const colSizeFtCell = row.querySelector('.col-size-ft');
+            const beamDepthFtCell = row.querySelector('.beam-depth-ft');
+            const colSizeMmCell = row.querySelector('.col-size-mm');
+            const beamDepthMmCell = row.querySelector('.beam-depth-mm');
+            
+            if (spanInput.value === '' || isNaN(spanInput.value)) {
+                spanFtCell.textContent = '';
+                colSizeFtCell.textContent = '';
+                beamDepthFtCell.textContent = '';
+                colSizeMmCell.textContent = '';
+                beamDepthMmCell.textContent = '';
+                row.classList.remove('result-row');
+                return;
+            }
+            
+            const spanM = parseFloat(spanInput.value);
+            const spanFt = spanM * 3.28084;
+            spanFtCell.textContent = spanFt.toFixed(2);
+            
+            // Find the appropriate data in the spanData array
+            let result = spanData.find(item => spanFt >= item.min && spanFt < item.max);
+            
+            if (result) {
+                colSizeFtCell.textContent = result.colSizeFt;
+                beamDepthFtCell.textContent = result.beamDepthFt;
+                colSizeMmCell.textContent = result.colSizeMm;
+                beamDepthMmCell.textContent = result.beamDepthMm;
+                
+                // Highlight the row with results
+                row.classList.add('result-row');
+            } else {
+                colSizeFtCell.textContent = 'N/A';
+                beamDepthFtCell.textContent = 'N/A';
+                colSizeMmCell.textContent = 'N/A';
+                beamDepthMmCell.textContent = 'N/A';
+                row.classList.remove('result-row');
+            }
+        }
+
+        function calculateAll() {
+            const rows = document.querySelectorAll('#calculatorTable tbody tr');
+            rows.forEach(row => {
+                calculateRow(row);
+            });
+        }
+
+        function clearAll() {
+            const inputs = document.querySelectorAll('.span-input');
+            inputs.forEach(input => {
+                input.value = '';
+            });
+            
+            const resultCells = document.querySelectorAll('.span-ft, .col-size-ft, .beam-depth-ft, .col-size-mm, .beam-depth-mm');
+            resultCells.forEach(cell => {
+                cell.textContent = '';
+            });
+            
+            const rows = document.querySelectorAll('#calculatorTable tbody tr');
+            rows.forEach(row => {
+                row.classList.remove('result-row');
+            });
+            
+            // Focus first input after clear
+            if (inputs.length > 0) {
+                inputs[0].focus();
+            }
+        }
+    </script>
+</body>
+</html>
